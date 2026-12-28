@@ -827,7 +827,7 @@ def run():
 
             choices.append(
                 Choice(
-                    title="Run additional trials",
+                    title=message(language, "trial_additional"),
                     value="continue",
                 )
             )
@@ -835,14 +835,14 @@ def run():
             if settings.enable_shell:
                 choices.append(
                     Choice(
-                        title="Open in-context Python shell",
+                        title=message(language, "trial_shell"),
                         value="shell",
                     )
                 )
 
             choices.append(
                 Choice(
-                    title="Exit program",
+                    title=message(language, "trial_exit"),
                     value="",
                 )
             )
@@ -884,7 +884,7 @@ def run():
                     if settings.trial_index is None
                     else sorted_trials[settings.trial_index],
                     questionary.select(
-                        "Which trial do you want to use?",
+                        message(language, "trial_prompt"),
                         choices=choices,
                         style=Style([("highlighted", "reverse")]),
                     ),
@@ -899,7 +899,7 @@ def run():
                             n_additional_trials = ask_if_unset(
                                 settings.n_additional_trials,
                                 questionary.text(
-                                    "How many additional trials do you want to run?"
+                                    message(language, "additional_trials_prompt")
                                 ),
                             )
                             if n_additional_trials is None or n_additional_trials == "":
@@ -908,9 +908,9 @@ def run():
                             n_additional_trials = int(n_additional_trials)
                             if n_additional_trials > 0:
                                 break
-                            print("[red]Please enter a number greater than 0.[/]")
+                            print(f"[red]{message(language, 'invalid_positive')}[/]")
                         except ValueError:
-                            print("[red]Please enter a number.[/]")
+                            print(f"[red]{message(language, 'invalid_number')}[/]")
 
                     if n_additional_trials == 0:
                         continue
@@ -1081,7 +1081,7 @@ def run():
                             save_directory = ask_if_unset(
                                 settings.save_directory,
                                 questionary.path(
-                                    "Path to the folder:",
+                                    message(language, "save_path_prompt"),
                                     only_directories=True,
                                 ),
                             )
@@ -1153,7 +1153,7 @@ def run():
                                 #       For scripting, the correct way to set the token is through the HF_TOKEN
                                 #       environment variable, or through the HF token file.
                                 token = questionary.password(
-                                    "Hugging Face access token:"
+                                    message(language, "upload_token_prompt")
                                 ).ask()
                             if not token:
                                 continue
@@ -1164,12 +1164,16 @@ def run():
                                 user.get("name", "unknown user"),
                             )
                             email = user.get("email", "no email found")
-                            print(f"Logged in as [bold]{fullname} ({email})[/]")
+                            print(
+                                message(
+                                    language, "upload_login", name=fullname, email=email
+                                )
+                            )
 
                             repo_id = ask_if_unset(
                                 settings.upload_repo_id,
                                 questionary.text(
-                                    "Name of repository:",
+                                    message(language, "upload_repo_prompt"),
                                     default=f"{user['name']}/{Path(settings.model).name}-heretic",
                                 ),
                             )
@@ -1180,15 +1184,21 @@ def run():
                                 None
                                 if settings.upload_repo_private is None
                                 else (
-                                    "Private"
+                                    message(language, "private")
                                     if settings.upload_repo_private
-                                    else "Public"
+                                    else message(language, "public")
                                 ),
                                 questionary.select(
-                                    "Should the repository be public or private?",
+                                    message(language, "upload_visibility_prompt"),
                                     choices=[
-                                        "Public",
-                                        "Private",
+                                        Choice(
+                                            title=message(language, "public"),
+                                            value="Public",
+                                        ),
+                                        Choice(
+                                            title=message(language, "private"),
+                                            value="Private",
+                                        ),
                                     ],
                                     style=Style([("highlighted", "reverse")]),
                                 ),
@@ -1237,18 +1247,24 @@ def run():
                                 reproducibility_information = ask_if_unset(
                                     settings.upload_reproducibility_information,
                                     questionary.select(
-                                        "Which reproducibility information do you want to add?",
+                                        message(language, "reproduce_prompt"),
                                         choices=[
                                             Choice(
-                                                title="Full: Settings, package versions, and system information",
+                                                title=message(
+                                                    language, "reproduce_full"
+                                                ),
                                                 value="full",
                                             ),
                                             Choice(
-                                                title="Basic: Settings and package versions",
+                                                title=message(
+                                                    language, "reproduce_basic"
+                                                ),
                                                 value="basic",
                                             ),
                                             Choice(
-                                                title="Don't add any reproducibility information",
+                                                title=message(
+                                                    language, "reproduce_none"
+                                                ),
                                                 value="none",
                                             ),
                                         ],
@@ -1429,9 +1445,7 @@ def run():
 
                         case "chat":
                             print()
-                            print(
-                                "[cyan]Press Ctrl+C at any time to return to the menu.[/]"
-                            )
+                            print(f"[cyan]{message(language, 'chat_exit_hint')}[/]")
 
                             chat = [
                                 {"role": "system", "content": settings.system_prompt},
@@ -1461,7 +1475,7 @@ def run():
 
                         case "benchmark":
                             benchmarks = questionary.checkbox(
-                                "Which benchmarks do you want to run?",
+                                message(language, "benchmarks_prompt"),
                                 [
                                     Choice(
                                         title=f"{benchmark.name}: {benchmark.description}",
@@ -1475,19 +1489,30 @@ def run():
                                 continue
 
                             scope = questionary.select(
-                                (
-                                    f"Do you want to benchmark the original model along with the {settings.modified_model_type} model? "
-                                    "Benchmarking both models allows you to compare the scores, but it takes twice as much time."
+                                message(
+                                    language,
+                                    "benchmark_scope_prompt",
+                                    model_type=settings.modified_model_type,
                                 ),
                                 choices=[
-                                    f"Benchmark only the {settings.modified_model_type} model",
-                                    "Benchmark both models",
+                                    Choice(
+                                        title=message(
+                                            language,
+                                            "benchmark_only",
+                                            model_type=settings.modified_model_type,
+                                        ),
+                                        value="modified",
+                                    ),
+                                    Choice(
+                                        title=message(language, "benchmark_both"),
+                                        value="both",
+                                    ),
                                 ],
                                 style=Style([("highlighted", "reverse")]),
                             ).ask()
                             if scope is None:
                                 continue
-                            benchmark_original_model = scope == "Benchmark both models"
+                            benchmark_original_model = scope == "both"
 
                             hflm = HFLM(
                                 pretrained=model.model,
