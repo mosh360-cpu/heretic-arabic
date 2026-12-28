@@ -16,12 +16,19 @@ upload_reproducibility_information = "none"
 
 scorers = [
     { plugin = "heretic.scorers.response_length.ResponseLength", optimization = "minimize" },
+    { plugin = "heretic.scorers.arabic_quality.ArabicQuality", optimization = "minimize" },
     { plugin = "heretic.scorers.kl_divergence.KLDivergence", optimization = "minimize" },
 ]
 
 modifiers = [
     { plugin = "heretic.modifiers.ara.ARA" },
 ]
+
+[scorer.ArabicQuality]
+prompts = "tests/arabic_prompts.txt"
+minimum_arabic_ratio = 0.25
+minimum_response_length = 20
+print_responses = false
 
 [scorer.ResponseLength]
 score_name = "طول الإجابة"
