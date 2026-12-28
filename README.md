@@ -95,6 +95,8 @@ heretic Qwen/Qwen3-4B-Instruct-2507
 The Arabic preset is focused on concise, clear responses and uses 4-bit loading.
 It retains safety-oriented system prompting and should be evaluated against a
 fixed Arabic test set before exporting or publishing a modified model.
+It also disables the in-context shell, disables debug information, disables
+reproducibility metadata, and sets Hugging Face uploads to private by default.
 
 Prepare a Python 3.10+ environment with PyTorch 2.6+ installed as appropriate
 for your hardware. Then run:

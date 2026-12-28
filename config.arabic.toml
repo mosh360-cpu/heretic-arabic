@@ -9,6 +9,10 @@ n_trials = 50
 n_startup_trials = 15
 modified_model_type = "عربي-واضح"
 system_prompt = "أنت مساعد مفيد ودقيق، تجيب بوضوح وتلتزم بالسلامة."
+print_debug_information = false
+enable_shell = false
+upload_repo_private = true
+upload_reproducibility_information = "none"
 
 scorers = [
     { plugin = "heretic.scorers.response_length.ResponseLength", optimization = "minimize" },
