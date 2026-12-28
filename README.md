@@ -98,6 +98,17 @@ fixed Arabic test set before exporting or publishing a modified model.
 It also disables the in-context shell, disables debug information, disables
 reproducibility metadata, and sets Hugging Face uploads to private by default.
 
+### Local lightweight web interface
+
+Start a read-only Arabic status page without loading a language model:
+
+```sh
+HERETIC_CONFIG_FILE=config.arabic.toml heretic-web
+```
+
+Open `http://127.0.0.1:8080`. The server only serves local status/configuration
+information and binds to localhost by default.
+
 Prepare a Python 3.10+ environment with PyTorch 2.6+ installed as appropriate
 for your hardware. Then run:
 
