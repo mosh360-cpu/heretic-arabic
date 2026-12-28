@@ -3,10 +3,11 @@
 import unittest
 import os
 import sys
+import string
 from unittest.mock import patch
 
 from heretic.config import Settings
-from heretic.i18n import message
+from heretic.i18n import MESSAGES, message
 
 
 class I18nTests(unittest.TestCase):
@@ -37,6 +38,21 @@ class I18nTests(unittest.TestCase):
         self.assertTrue(settings.upload_repo_private)
         self.assertEqual(settings.upload_reproducibility_information, "none")
         self.assertFalse(settings.enable_shell)
+
+    def test_english_and_arabic_key_sets_match(self) -> None:
+        self.assertEqual(set(MESSAGES["en"]), set(MESSAGES["ar"]))
+
+    def test_all_arabic_templates_are_format_valid(self) -> None:
+        for key, template in MESSAGES["ar"].items():
+            fields = {
+                field_name
+                for _, field_name, _, _ in string.Formatter().parse(template)
+                if field_name
+            }
+            values = {field_name: "اختبار" for field_name in fields}
+            with self.subTest(key=key):
+                rendered = template.format(**values)
+                self.assertIsInstance(rendered, str)
 
     def test_unknown_language_falls_back_to_english(self) -> None:
         rendered = message("fr", "checkpoint_prompt")  # type: ignore[arg-type]
