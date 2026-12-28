@@ -135,3 +135,7 @@ def main() -> None:
         pass
     finally:
         server.server_close()
+
+
+if __name__ == "__main__":
+    main()
