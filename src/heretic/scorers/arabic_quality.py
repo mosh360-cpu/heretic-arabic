@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 
 import re
-from typing import cast
+from itertools import pairwise
 
 from pydantic import BaseModel, Field, NonNegativeInt
 from rich.markup import escape
@@ -9,7 +9,6 @@ from rich.markup import escape
 from heretic.config import DatasetSpecification, SingleDatasetSpecification
 from heretic.scorer import Context, Score, Scorer
 from heretic.utils import format_dataset_specification, print
-
 
 ARABIC_SCRIPT = re.compile(r"[\u0600-\u06ff]")
 
@@ -73,7 +72,7 @@ class ArabicQuality(Scorer):
             words = re.findall(r"\S+", stripped)
             repeated_words = sum(
                 1
-                for previous, current in zip(words, words[1:], strict=False)
+                for previous, current in pairwise(words)
                 if previous.casefold() == current.casefold()
             )
             repetition_ratio = repeated_words / len(words) if words else 1.0

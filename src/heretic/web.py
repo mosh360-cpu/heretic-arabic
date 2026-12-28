@@ -9,7 +9,6 @@ from urllib.parse import urlparse
 
 from .config import Settings
 
-
 PAGE = """<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
