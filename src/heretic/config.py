@@ -201,6 +201,12 @@ def _config_path() -> str:
 
 
 class Settings(BaseSettings):
+    language: Literal["en", "ar"] = Field(
+        default="en",
+        description='Interface language: "en" or "ar".',
+        exclude=True,
+    )
+
     model: str = Field(description="Hugging Face model ID, or path to model on disk.")
 
     model_commit: str | None = Field(

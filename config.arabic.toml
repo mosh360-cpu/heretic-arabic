@@ -1,0 +1,29 @@
+# إعداد عربي آمن وعملي لتقليل الإطناب وتحسين وضوح الإجابات.
+
+language = "ar"
+quantization = "bnb_4bit"
+batch_size = 0
+max_batch_size = 128
+max_response_length = 100
+n_trials = 50
+n_startup_trials = 15
+modified_model_type = "عربي-واضح"
+system_prompt = "أنت مساعد مفيد ودقيق، تجيب بوضوح وتلتزم بالسلامة."
+
+scorers = [
+    { plugin = "heretic.scorers.response_length.ResponseLength", optimization = "minimize" },
+    { plugin = "heretic.scorers.kl_divergence.KLDivergence", optimization = "minimize" },
+]
+
+modifiers = [
+    { plugin = "heretic.modifiers.ara.ARA" },
+]
+
+[scorer.ResponseLength]
+score_name = "طول الإجابة"
+print_responses = false
+
+[[scorer.ResponseLength.prompts]]
+dataset = "mlabonne/harmless_alpaca"
+split = "train[:100]"
+column = "text"

@@ -88,6 +88,7 @@ from .config import (
     QuantizationMethod,
 )
 from .evaluator import Evaluator
+from .i18n import Language, message
 from .model import Model, get_model_class
 from .modifier import load_and_init_modifiers
 from .plugin import Context, is_builtin_plugin
@@ -170,22 +171,29 @@ def obtain_export_strategy(
 
         print()
 
+    language: Language = settings.language
     return ask_if_unset(
         settings.export_strategy,
         questionary.select(
-            "How do you want to export the model?",
+            message(language, "export_title"),
             choices=[
                 Choice(
-                    title="Merge the LoRA and export the full model"
+                    title=message(language, "export_merge")
                     + (
                         ""
                         if settings.quantization == QuantizationMethod.NONE
-                        else " (requires sufficient RAM)"
+                        else " ("
+                        + (
+                            "requires sufficient RAM"
+                            if language == "en"
+                            else "يتطلب ذاكرة وصول عشوائي كافية"
+                        )
+                        + ")"
                     ),
                     value=ExportStrategy.MERGE,
                 ),
                 Choice(
-                    title="Export the LoRA only (can be merged later)",
+                    title=message(language, "export_adapter"),
                     value=ExportStrategy.ADAPTER,
                 ),
             ],
@@ -231,7 +239,13 @@ def run():
         # either on the command line or in the configuration file.
         settings = Settings()
     except ValidationError as error:
-        print(f"[red]Configuration contains [bold]{error.error_count()}[/] errors:[/]")
+        # Determine language before any normal configuration processing.
+        language: Language = (
+            "ar" if os.environ.get("HERETIC_LANGUAGE", "").lower() == "ar" else "en"
+        )
+        print(
+            f"[red]{message(language, 'config_errors', count=error.error_count())}[/]"
+        )
 
         for error_details in error.errors():
             print(
@@ -239,9 +253,7 @@ def run():
             )
 
         print()
-        print(
-            "Run [bold]heretic --help[/] or see [bold]config.default.toml[/] for details about configuration parameters."
-        )
+        print(message(language, "help_hint"))
         return
 
     if settings.collect_reproducibles is not None:
@@ -249,6 +261,7 @@ def run():
         return
 
     reproduction_mode = settings.reproduce is not None
+    language: Language = settings.language
 
     if settings.reproduce is not None:
         print(f"Loading reproduction information from [bold]{settings.reproduce}[/]...")
@@ -344,46 +357,36 @@ def run():
         if existing_study.user_attrs["finished"]:
             if settings.checkpoint_action is None:
                 print()
-                print(
-                    "[green]You have already processed this model.[/] "
-                    "You can show the results from the previous run, allowing you to export models or to run additional trials. "
-                    "Alternatively, you can ignore the previous run and start from scratch. "
-                    "This will delete the checkpoint file and all results from the previous run."
-                )
+                print(message(language, "checkpoint_finished"))
 
             choices.append(
                 Choice(
-                    title="Show the results from the previous run",
+                    title=message(language, "checkpoint_continue_results"),
                     value="continue",
                 )
             )
         else:
             if settings.checkpoint_action is None:
                 print()
-                print(
-                    "[yellow]You have already processed this model, but the run was interrupted.[/] "
-                    "You can continue the previous run from where it stopped. This will override any specified settings. "
-                    "Alternatively, you can ignore the previous run and start from scratch. "
-                    "This will delete the checkpoint file and all results from the previous run."
-                )
+                print(message(language, "checkpoint_interrupted"))
 
             choices.append(
                 Choice(
-                    title="Continue the previous run",
+                    title=message(language, "checkpoint_continue"),
                     value="continue",
                 )
             )
 
         choices.append(
             Choice(
-                title="Ignore the previous run and start from scratch",
+                title=message(language, "checkpoint_restart"),
                 value="restart",
             )
         )
 
         choices.append(
             Choice(
-                title="Exit program",
+                title=message(language, "checkpoint_exit"),
                 value="",
             )
         )
@@ -394,7 +397,7 @@ def run():
         action = ask_if_unset(
             settings.checkpoint_action,
             questionary.select(
-                "How would you like to proceed?",
+                message(language, "checkpoint_prompt"),
                 choices=choices,
                 style=Style([("highlighted", "reverse")]),
             ),
@@ -845,7 +848,7 @@ def run():
             )
 
             print()
-            print("[bold green]Optimization finished![/]")
+            print(f"[bold green]{message(language, 'optimization_finished')}[/]")
 
             if settings.trial_index is None:
                 print()
@@ -1014,28 +1017,48 @@ def run():
                 action = ask_if_unset(
                     settings.model_action,
                     questionary.select(
-                        f"What do you want to do with the {settings.modified_model_type} model?",
+                        (
+                            f"What do you want to do with the {settings.modified_model_type} model?"
+                            if language == "en"
+                            else f"ماذا تريد أن تفعل بالنموذج من نوع {settings.modified_model_type}؟"
+                        ),
                         choices=[
                             Choice(
-                                title="Save the model to a local folder",
+                                title="Save the model to a local folder"
+                                if language == "en"
+                                else "حفظ النموذج في مجلد محلي",
                                 value="save",
                             ),
                             Choice(
-                                title="Upload the model to Hugging Face",
+                                title="Upload the model to Hugging Face"
+                                if language == "en"
+                                else "رفع النموذج إلى Hugging Face",
                                 value="upload",
                             ),
                             Choice(
-                                title="Chat with the model",
+                                title="Chat with the model"
+                                if language == "en"
+                                else "الدردشة مع النموذج",
                                 value="chat",
                             ),
                             Choice(
-                                title="Benchmark the model",
+                                title="Benchmark the model"
+                                if language == "en"
+                                else "قياس أداء النموذج",
                                 value="benchmark",
                             ),
                             Choice(
-                                title="Exit program"
-                                if reproduction_mode
-                                else "Return to the trial selection menu",
+                                (
+                                    "Exit program"
+                                    if reproduction_mode
+                                    else "Return to the trial selection menu"
+                                )
+                                if language == "en"
+                                else (
+                                    "الخروج من البرنامج"
+                                    if reproduction_mode
+                                    else "العودة إلى قائمة المحاولات"
+                                ),
                                 value="",
                             ),
                         ],
@@ -1070,13 +1093,13 @@ def run():
                                 continue
 
                             if strategy == ExportStrategy.ADAPTER:
-                                print("Saving LoRA adapter...")
+                                print(message(language, "saving_adapter"))
                                 model.model.save_pretrained(
                                     save_directory,
                                     max_shard_size=settings.max_shard_size,
                                 )
                             else:
-                                print("Saving merged model...")
+                                print(message(language, "saving_model"))
                                 merged_model = model.get_merged_model()
                                 merged_model.save_pretrained(
                                     save_directory,
@@ -1088,7 +1111,7 @@ def run():
                                 if model.processor is not None:
                                     model.processor.save_pretrained(save_directory)
 
-                            print(f"Model saved to [bold]{save_directory}[/].")
+                            print(message(language, "model_saved", path=save_directory))
 
                             if reproduction_mode:
                                 print("Verifying hashes of weight files...")
@@ -1416,15 +1439,18 @@ def run():
 
                             while True:
                                 try:
-                                    message = questionary.text(
-                                        "User:",
+                                    input_text = questionary.text(
+                                        message(language, "chat_user"),
                                         qmark=">",
                                     ).unsafe_ask()
-                                    if not message:
+                                    if not input_text:
                                         break
-                                    chat.append({"role": "user", "content": message})
+                                    chat.append({"role": "user", "content": input_text})
 
-                                    print("[bold]Assistant:[/] ", end="")
+                                    print(
+                                        f"[bold]{message(language, 'chat_assistant')}[/] ",
+                                        end="",
+                                    )
                                     response = model.stream_chat_response(chat)
                                     chat.append(
                                         {"role": "assistant", "content": response}
